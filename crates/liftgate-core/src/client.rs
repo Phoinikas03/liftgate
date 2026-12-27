@@ -290,6 +290,26 @@ impl GatewayClient {
         self.fetch_report_with_timeout(path, DEFAULT_TIMEOUT).await
     }
 
+    pub async fn fetch_usage_series(
+        &self,
+        bounds: &[u64],
+    ) -> Result<liftgate_types::pricing::UsageSeriesResponse, CliError> {
+        let mut path = String::from("/api/telemetry/usage/series?bounds=");
+        for (idx, bound) in bounds.iter().enumerate() {
+            if idx > 0 {
+                path.push(',');
+            }
+            let _ = write!(path, "{bound}");
+        }
+        self.fetch_report(&path).await
+    }
+
+    pub async fn fetch_quota_estimates(
+        &self,
+    ) -> Result<liftgate_types::quota::QuotaEstimateReport, CliError> {
+        self.fetch_report("/api/telemetry/quota/estimates").await
+    }
+
     pub async fn fetch_quota(
         &self,
         provider: Option<&ProviderId>,

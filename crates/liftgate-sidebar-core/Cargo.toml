@@ -1,0 +1,26 @@
+[package]
+name = "liftgate-sidebar-core"
+description = "Shared Rust snapshot aggregator, gateway bridge, and authenticated Web link resolver for the Liftgate Sidebar HUD"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+liftgate-cli-args.workspace = true
+liftgate-core.workspace = true
+liftgate-executable-path.workspace = true
+liftgate-types.workspace = true
+serde.workspace = true
+time = { workspace = true, features = ["local-offset"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { workspace = true, features = ["NSWorkspace", "std"] }
+objc2-foundation = { workspace = true, features = ["NSString", "NSURL", "std"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

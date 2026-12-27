@@ -168,8 +168,14 @@ lg cc -P grok                    # this session on your Grok plan
 lg provider login openai         # store an API key (hidden prompt) and test it
 lg web                           # reopen the dashboard
 lg quota                         # show subscription windows and reset times
+lg install sidebar --launch      # optional desktop usage and quota panel
+lg sidebar                       # open it again or bring the existing panel forward
 lg resources                     # inspect automatic sizing and overrides
 ```
+
+The [desktop sidebar](sidebar/README.md) opens at the top of the screen on macOS
+and above the bottom-right corner on Windows and Linux. Use `lg sidebar update`
+to update it independently of the CLI.
 
 Loopback works without a key by default. For terminal sign-in, use `lg agy login`.
 To use a [remote gateway](docs/remote.md), pair once with `lg remote add sg 192.0.2.7`,

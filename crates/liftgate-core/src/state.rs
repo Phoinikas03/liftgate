@@ -255,6 +255,29 @@ impl StatePaths {
         self.root.join("desktop-journals")
     }
 
+    #[must_use]
+    pub fn sidebar_dir(&self) -> PathBuf {
+        self.root.join("sidebar")
+    }
+
+    pub fn ensure_sidebar_dir(&self) -> Result<PathBuf, CliError> {
+        let dir = self.sidebar_dir();
+        ensure_private_dir(&dir)?;
+        Ok(canonicalize_clean(&dir))
+    }
+
+    /// The UI holds a shared lock. Bundle replacement and removal need it exclusively.
+    pub fn open_sidebar_lock(&self) -> Result<File, CliError> {
+        let path = self.ensure_sidebar_dir()?.join("install.lock");
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+            .map_err(|source| CliError::StateIo { path, source })
+    }
+
     pub fn ensure_root_dir(&self) -> Result<(), CliError> {
         ensure_private_dir(&self.root)
     }

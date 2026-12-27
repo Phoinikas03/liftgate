@@ -116,6 +116,9 @@ members = [
     "crates/liftgate-config-defaults",
     "crates/liftgate-cli-args",
     "crates/liftgate-core",
+    "crates/liftgate-sidebar-core",
+    "crates/liftgate-sidebar-ffi",
+    "crates/liftgate-sidebar-install",
     "crates/liftgate-cli-ui",
     "crates/liftgate-routing-cli",
     "crates/liftgate-tui",
@@ -254,6 +257,8 @@ liftgate-config-defaults = { path = "crates/liftgate-config-defaults" }
 liftgate-cli-args = { path = "crates/liftgate-cli-args" }
 liftgate-browser-bridge = { path = "crates/liftgate-browser-bridge" }
 liftgate-core = { path = "crates/liftgate-core", default-features = false }
+liftgate-sidebar-core = { path = "crates/liftgate-sidebar-core" }
+liftgate-sidebar-install = { path = "crates/liftgate-sidebar-install" }
 liftgate-cli-ui = { path = "crates/liftgate-cli-ui", default-features = false }
 liftgate-routing-cli = { path = "crates/liftgate-routing-cli", default-features = false }
 liftgate-tui = { path = "crates/liftgate-tui", default-features = false }
@@ -276,6 +281,8 @@ http-body-util = { version = "0.1.5", default-features = false }
 junction = { version = "2.1.0", default-features = false }
 libc = { version = "0.2.191", default-features = false }
 owo-colors = { version = "4.4.0", default-features = false }
+objc2-app-kit = { version = "0.3.2", default-features = false }
+objc2-foundation = { version = "0.3.2", default-features = false }
 objc2-core-foundation = { version = "0.3.2", default-features = false }
 objc2-io-kit = { version = "0.3.2", default-features = false }
 percent-encoding = { version = "2.3.2", default-features = false, features = ["alloc"] }
