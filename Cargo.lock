@@ -14,7 +14,7 @@ version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1973cfbc1a2daf9cf550e74e1f088c28e7f7d8c1e1418fb6c9dc5184b7e84c99"
 dependencies = [
- "crypto-common",
+ "crypto-common 0.2.2",
  "inout",
 ]
 
@@ -26,7 +26,7 @@ checksum = "fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1"
 dependencies = [
  "cipher",
  "cpubits",
- "cpufeatures",
+ "cpufeatures 0.3.1",
 ]
 
 [[package]]
@@ -247,6 +247,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
+name = "blake2"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5b5d4d889834ee8ecfc0f8426ad30faf7cdcb10f741a8e6d7224d95325479f6f"
+dependencies = [
+ "digest 0.11.3",
+]
+
+[[package]]
+name = "block-buffer"
+version = "0.10.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
+dependencies = [
+ "generic-array",
+]
+
+[[package]]
 name = "block-buffer"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -262,6 +280,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "710f1dd022ef4e93f8a438b4ba958de7f64308434fa6a87104481645cc30068b"
 dependencies = [
  "hybrid-array",
+]
+
+[[package]]
+name = "block2"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5"
+dependencies = [
+ "objc2",
 ]
 
 [[package]]
@@ -343,8 +370,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"
 dependencies = [
  "cfg-if",
- "cpufeatures",
- "rand_core",
+ "cipher",
+ "cpufeatures 0.3.1",
+ "rand_core 0.10.1",
+]
+
+[[package]]
+name = "chacha20poly1305"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b89e1c441e926b9c82a8d023f6e1b7ae0adcfaa7d621814e4d60789bac751cb"
+dependencies = [
+ "aead",
+ "chacha20",
+ "cipher",
+ "poly1305",
 ]
 
 [[package]]
@@ -353,8 +393,8 @@ version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
 dependencies = [
- "block-buffer",
- "crypto-common",
+ "block-buffer 0.12.1",
+ "crypto-common 0.2.2",
  "inout",
 ]
 
@@ -479,6 +519,15 @@ checksum = "15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae"
 
 [[package]]
 name = "cpufeatures"
+version = "0.2.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "cpufeatures"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566"
@@ -524,6 +573,16 @@ dependencies = [
 
 [[package]]
 name = "crypto-common"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
+dependencies = [
+ "generic-array",
+ "typenum",
+]
+
+[[package]]
+name = "crypto-common"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
@@ -547,6 +606,46 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
 dependencies = [
  "cmov",
+]
+
+[[package]]
+name = "curve25519-dalek"
+version = "4.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00ec63202285a38b173f6a32e4d8accb41002d00329bffad4e59b9f2741dc8e2"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "curve25519-dalek-derive",
+ "fiat-crypto 0.2.9",
+ "rand_core 0.6.4",
+ "rustc_version",
+ "subtle",
+]
+
+[[package]]
+name = "curve25519-dalek"
+version = "5.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c9d0676e79dd3ef3a892be92b0f85c903a7a26b8ddd51f6af3eee884bfcdb57"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.1",
+ "curve25519-dalek-derive",
+ "fiat-crypto 0.3.0",
+ "rustc_version",
+ "subtle",
+]
+
+[[package]]
+name = "curve25519-dalek-derive"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -613,12 +712,23 @@ dependencies = [
 
 [[package]]
 name = "digest"
+version = "0.10.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
+dependencies = [
+ "block-buffer 0.10.4",
+ "crypto-common 0.1.7",
+ "subtle",
+]
+
+[[package]]
+name = "digest"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
- "block-buffer",
- "crypto-common",
+ "block-buffer 0.12.1",
+ "crypto-common 0.2.2",
  "ctutils",
 ]
 
@@ -696,6 +806,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fiat-crypto"
+version = "0.2.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
+
+[[package]]
+name = "fiat-crypto"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
+
+[[package]]
 name = "filetime"
 version = "0.2.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -723,6 +845,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "flume"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e139bc46ca777eb5efaf62df0ab8cc5fd400866427e56c68b22e414e53bd3be"
+dependencies = [
+ "spin",
+]
+
+[[package]]
 name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -735,6 +866,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
+]
+
+[[package]]
+name = "fs4"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8640e34b88f7652208ce9e88b1a37a2ae95227d84abec377ccd3c5cfeb141ed4"
+dependencies = [
+ "rustix",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -786,6 +927,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "generic-array"
+version = "0.14.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
+dependencies = [
+ "typenum",
+ "version_check",
+]
+
+[[package]]
 name = "getrandom"
 version = "0.2.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -798,6 +949,18 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "r-efi 5.3.0",
+ "wasip2",
+]
+
+[[package]]
+name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
@@ -805,8 +968,8 @@ dependencies = [
  "cfg-if",
  "js-sys",
  "libc",
- "r-efi",
- "rand_core",
+ "r-efi 6.0.0",
+ "rand_core 0.10.1",
  "wasm-bindgen",
 ]
 
@@ -837,12 +1000,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hkdf"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+dependencies = [
+ "hmac 0.12.1",
+]
+
+[[package]]
+name = "hmac"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"
+dependencies = [
+ "digest 0.10.7",
+]
+
+[[package]]
 name = "hmac"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"
 dependencies = [
- "digest",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -1045,6 +1226,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "if-addrs"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0a05c691e1fae256cf7013d99dad472dc52d5543322761f83ec8d47eab40d2b"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "image"
 version = "0.25.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1119,6 +1310,397 @@ name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
+[[package]]
+name = "isthmus-awake"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-core",
+ "isthmus-state-file",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "snafu",
+ "tracing",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "isthmus-clipboard"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-core",
+ "isthmus-pasteboard",
+ "parking_lot",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-core"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "libc",
+ "snafu",
+]
+
+[[package]]
+name = "isthmus-input"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-core",
+ "isthmus-input-apps",
+ "isthmus-input-device",
+ "isthmus-input-engine",
+ "isthmus-input-hid-plan",
+ "isthmus-input-hidmap",
+ "isthmus-input-journal",
+ "isthmus-input-keys",
+ "isthmus-input-pointer",
+ "isthmus-input-settings",
+ "isthmus-input-status",
+ "isthmus-macos-hid",
+ "isthmus-macos-prefs",
+ "isthmus-macos-session",
+ "isthmus-macos-tap",
+ "isthmus-state-file",
+ "parking_lot",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-input-apps"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-settings",
+ "serde",
+]
+
+[[package]]
+name = "isthmus-input-device"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "isthmus-input-engine"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-apps",
+ "isthmus-input-device",
+ "isthmus-input-hidmap",
+ "isthmus-input-keys",
+ "isthmus-input-settings",
+]
+
+[[package]]
+name = "isthmus-input-hid-plan"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-device",
+ "isthmus-input-hidmap",
+ "isthmus-input-journal",
+ "isthmus-input-pointer",
+ "isthmus-input-settings",
+ "isthmus-input-status",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-input-hidmap"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-device",
+ "isthmus-input-keys",
+ "isthmus-input-settings",
+ "serde",
+]
+
+[[package]]
+name = "isthmus-input-journal"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-state-file",
+ "serde",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-input-keys"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+
+[[package]]
+name = "isthmus-input-pointer"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-settings",
+ "serde",
+]
+
+[[package]]
+name = "isthmus-input-settings"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "isthmus-input-status"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-core",
+ "isthmus-input-apps",
+ "isthmus-input-device",
+ "isthmus-input-hidmap",
+ "serde",
+ "serde_json",
+ "snafu",
+]
+
+[[package]]
+name = "isthmus-language"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "isthmus-link"
+version = "0.1.9"
+dependencies = [
+ "fs4",
+ "isthmus-core",
+ "isthmus-link-discovery",
+ "isthmus-link-files",
+ "isthmus-link-identity",
+ "isthmus-link-pairing",
+ "isthmus-link-path",
+ "isthmus-link-platform",
+ "isthmus-link-protocol",
+ "isthmus-link-store",
+ "isthmus-link-wire",
+ "isthmus-state-file",
+ "parking_lot",
+ "serde",
+ "snafu",
+ "socket2",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-link-discovery"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-link-protocol",
+ "mdns-sd",
+ "parking_lot",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-link-files"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "getrandom 0.3.4",
+ "isthmus-link-protocol",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-link-identity"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-link-protocol",
+ "isthmus-state-file",
+ "serde",
+ "snafu",
+ "snow",
+]
+
+[[package]]
+name = "isthmus-link-pairing"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "getrandom 0.3.4",
+ "hmac 0.12.1",
+ "isthmus-link-protocol",
+ "sha2 0.10.9",
+ "snafu",
+ "spake2",
+]
+
+[[package]]
+name = "isthmus-link-path"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "isthmus-link-platform"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "if-addrs",
+ "isthmus-link-path",
+ "isthmus-link-protocol",
+ "snafu",
+ "socket2",
+]
+
+[[package]]
+name = "isthmus-link-protocol"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "serde",
+ "sha2 0.10.9",
+ "snafu",
+]
+
+[[package]]
+name = "isthmus-link-store"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-link-protocol",
+ "isthmus-state-file",
+ "serde",
+ "serde_json",
+ "snafu",
+]
+
+[[package]]
+name = "isthmus-link-wire"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-link-identity",
+ "isthmus-link-protocol",
+ "serde",
+ "serde_json",
+ "snafu",
+ "snow",
+ "tokio",
+]
+
+[[package]]
+name = "isthmus-macos-hid"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "block2",
+ "isthmus-input-device",
+ "isthmus-input-hid-plan",
+ "isthmus-input-journal",
+ "isthmus-input-status",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "parking_lot",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-macos-prefs"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-input-engine",
+ "isthmus-input-keys",
+ "isthmus-input-pointer",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+]
+
+[[package]]
+name = "isthmus-macos-session"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "block2",
+ "dispatch2",
+ "isthmus-input-status",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-application-services",
+ "objc2-core-graphics",
+ "objc2-foundation",
+ "objc2-io-kit",
+ "objc2-service-management",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-macos-tap"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "block2",
+ "isthmus-core",
+ "isthmus-input-engine",
+ "isthmus-input-keys",
+ "isthmus-input-status",
+ "libc",
+ "objc2-application-services",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "parking_lot",
+ "snafu",
+ "tracing",
+]
+
+[[package]]
+name = "isthmus-pasteboard"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "snafu",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "isthmus-state-file"
+version = "0.1.9"
+source = "git+https://github.com/acking-you/isthmus?rev=f1cf259f133ab3149c392bee223d8021456b4a6c#f1cf259f133ab3149c392bee223d8021456b4a6c"
+dependencies = [
+ "isthmus-core",
+ "serde",
+ "serde_json",
+ "snafu",
+ "tracing",
+]
 
 [[package]]
 name = "itertools"
@@ -1197,7 +1779,7 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "liftgate"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "better_mimalloc_rs",
  "better_mimalloc_sys",
@@ -1212,14 +1794,14 @@ dependencies = [
 
 [[package]]
 name = "liftgate-acp-banners"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "tracing",
 ]
 
 [[package]]
 name = "liftgate-acp-catalog"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde_json",
@@ -1227,7 +1809,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-agy-catalogs"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "liftgate-types",
@@ -1236,7 +1818,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-agy-home"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-home-links",
  "liftgate-state-file",
@@ -1246,7 +1828,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-agy-instances"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-provider-instances",
  "liftgate-provider-registry",
@@ -1258,14 +1840,14 @@ dependencies = [
 
 [[package]]
 name = "liftgate-api-catalog"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "liftgate-assistant"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "axum",
  "getrandom 0.4.3",
@@ -1290,7 +1872,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-assistant-inspection"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -1299,7 +1881,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-assistant-issues"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-process-group",
  "serde",
@@ -1311,7 +1893,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-assistant-sessions"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "serde",
@@ -1321,7 +1903,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-assistant-workspace"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "liftgate-assistant-sessions",
@@ -1337,7 +1919,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-auto-update"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-harness",
  "liftgate-package-manager",
@@ -1353,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-auto-update-tui"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "crossterm",
  "liftgate-auto-update",
@@ -1365,7 +1947,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "clap",
  "liftgate-bench-api",
@@ -1391,7 +1973,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-api"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "axum",
  "liftgate-auto-update",
@@ -1412,7 +1994,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-compare"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-core",
  "serde",
@@ -1421,7 +2003,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-core"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "fastrand",
  "liftgate-types",
@@ -1434,7 +2016,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-runner"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-core",
  "liftgate-bench-store",
@@ -1446,7 +2028,7 @@ dependencies = [
  "liftgate-upgrade",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "time",
  "tokio",
@@ -1456,7 +2038,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-search"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-core",
  "serde",
@@ -1465,20 +2047,20 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-settings"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-store",
  "liftgate-state-file",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "uuid",
 ]
 
 [[package]]
 name = "liftgate-bench-store"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-core",
  "liftgate-bench-search",
@@ -1495,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-bench-tasks"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-bench-core",
  "liftgate-executable-path",
@@ -1511,12 +2093,12 @@ dependencies = [
 
 [[package]]
 name = "liftgate-browser-bridge"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "tokio",
  "uuid",
@@ -1524,7 +2106,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-chat-completions"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -1534,7 +2116,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-claude-tui"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "constant_time_eq",
@@ -1545,7 +2127,7 @@ dependencies = [
  "liftgate-state-file",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "tempfile",
  "thiserror",
  "tokio",
@@ -1557,7 +2139,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-cli-args"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "clap",
  "clap_complete",
@@ -1567,7 +2149,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-cli-install"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-executable-path",
  "liftgate-pi-setup",
@@ -1584,7 +2166,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-cli-ui"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "comfy-table",
  "crossterm",
@@ -1597,11 +2179,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codemode-js"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-codex-bridge"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "constant_time_eq",
@@ -1621,14 +2203,14 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-cell"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "liftgate-codex-delegation"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -1638,7 +2220,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-history"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -1647,7 +2229,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-home"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "liftgate-home-links",
@@ -1661,7 +2243,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-models"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -1669,7 +2251,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-output"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -1677,7 +2259,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-codex-sessions"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "liftgate-cli-args",
@@ -1698,11 +2280,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-config-defaults"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-context-capture"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -1714,7 +2296,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-core"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "flate2",
@@ -1760,7 +2342,7 @@ dependencies = [
  "liftgate-workbuddy-home",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "tar",
  "thiserror",
  "tokio",
@@ -1772,7 +2354,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-desktop-catalog"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "liftgate-types",
@@ -1781,18 +2363,18 @@ dependencies = [
 
 [[package]]
 name = "liftgate-display-format"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-executable-path"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
 ]
 
 [[package]]
 name = "liftgate-grok-bot-auth"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -1808,7 +2390,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha1",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "tokio",
  "tokio-util",
@@ -1818,7 +2400,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-grok-bot-proto"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "bytes",
@@ -1831,7 +2413,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-grounding-redirect"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-http-transport",
  "liftgate-types",
@@ -1843,7 +2425,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-harness"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-codex-home",
  "liftgate-codex-models",
@@ -1859,7 +2441,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-headless-pty"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "libc",
  "liftgate-process-group",
@@ -1870,18 +2452,18 @@ dependencies = [
 
 [[package]]
 name = "liftgate-home-links"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "junction",
  "liftgate-state-file",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
 ]
 
 [[package]]
 name = "liftgate-host-metrics"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "objc2-core-foundation",
  "objc2-io-kit",
@@ -1893,7 +2475,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-host-terminal"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "constant_time_eq",
@@ -1901,7 +2483,7 @@ dependencies = [
  "liftgate-headless-pty",
  "liftgate-state-file",
  "serde",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "tokio",
  "tracing",
@@ -1910,7 +2492,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-http-transport"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "bytes",
  "liftgate-process-group",
@@ -1925,7 +2507,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-image-files"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "dunce",
@@ -1938,7 +2520,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-images"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "image",
@@ -1949,7 +2531,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-launcher-history"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -1958,7 +2540,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-live-conversations"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -1966,7 +2548,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-local-accounts"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-provider-instances",
  "liftgate-state-file",
@@ -1980,7 +2562,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-login-runner"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-headless-pty",
  "liftgate-login-sessions",
@@ -1992,7 +2574,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-login-sessions"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-provider-registry",
  "liftgate-state-file",
@@ -2006,7 +2588,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-mcp-gateway"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-api-catalog",
  "serde",
@@ -2015,21 +2597,21 @@ dependencies = [
 
 [[package]]
 name = "liftgate-media-retention"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
 ]
 
 [[package]]
 name = "liftgate-omp-catalog"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-pi-catalog",
 ]
 
 [[package]]
 name = "liftgate-package-manager"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-executable-path",
  "liftgate-types",
@@ -2038,24 +2620,24 @@ dependencies = [
 
 [[package]]
 name = "liftgate-pi-catalog"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "liftgate-pi-replay"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
 ]
 
 [[package]]
 name = "liftgate-pi-setup"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-executable-path",
  "liftgate-process-group",
@@ -2065,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-process-group"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "libc",
  "thiserror",
@@ -2075,14 +2657,14 @@ dependencies = [
 
 [[package]]
 name = "liftgate-prompt-compact"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-ts-sdk-compact",
 ]
 
 [[package]]
 name = "liftgate-provider-activity"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde_json",
  "url",
@@ -2090,7 +2672,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-agy-images"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-image-files",
  "liftgate-images",
@@ -2105,7 +2687,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-chat"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-provider-activity",
  "liftgate-route-graph",
@@ -2122,7 +2704,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-gemini-app"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-browser-bridge",
  "liftgate-provider-chat",
@@ -2142,7 +2724,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-grok-bot"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "bytes",
@@ -2159,7 +2741,7 @@ dependencies = [
  "liftgate-xml-tools",
  "prost",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "tokio",
  "tokio-util",
@@ -2169,7 +2751,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-http"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "bytes",
  "liftgate-http-transport",
@@ -2183,7 +2765,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-instances"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-agy-home",
  "liftgate-types",
@@ -2192,7 +2774,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-quota"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-agy-home",
  "liftgate-executable-path",
@@ -2209,7 +2791,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-registry"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "liftgate-agy-catalogs",
@@ -2225,7 +2807,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-provider-stateful"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "bytes",
@@ -2246,11 +2828,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-proxy-env"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-proxy-registry"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "liftgate-types",
@@ -2262,7 +2844,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-quota-groups"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -2270,7 +2852,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-quota-ledger"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-quota-groups",
  "liftgate-state-file",
@@ -2282,7 +2864,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-remotes"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -2296,11 +2878,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-request-context"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-resource-budget"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "libc",
  "liftgate-config-defaults",
@@ -2315,7 +2897,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-response-history"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "liftgate-types",
@@ -2327,7 +2909,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-response-images"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-images",
  "liftgate-types",
@@ -2338,7 +2920,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-resumable-sessions"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "liftgate-types",
@@ -2350,7 +2932,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-route-graph"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-quota-groups",
  "liftgate-types",
@@ -2361,7 +2943,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-route-orchestrator"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-quota-groups",
  "liftgate-route-graph",
@@ -2373,7 +2955,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-routing"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-route-graph",
  "liftgate-route-orchestrator",
@@ -2389,7 +2971,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-routing-cli"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "comfy-table",
  "liftgate-api-catalog",
@@ -2410,7 +2992,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-routing-store"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-route-graph",
  "liftgate-state-file",
@@ -2423,7 +3005,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-scheduler"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "indexmap",
  "liftgate-timing-wheel",
@@ -2432,7 +3014,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-server"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "axum",
  "base64",
@@ -2497,6 +3079,7 @@ dependencies = [
  "liftgate-task-runner",
  "liftgate-tool-failures",
  "liftgate-tool-virtualizer",
+ "liftgate-translation",
  "liftgate-types",
  "liftgate-usage-ledger",
  "liftgate-v4a",
@@ -2518,11 +3101,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-session-aliases"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-session-registry"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-route-graph",
  "liftgate-state-file",
@@ -2534,11 +3117,12 @@ dependencies = [
 
 [[package]]
 name = "liftgate-sidebar-core"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-cli-args",
  "liftgate-core",
  "liftgate-executable-path",
+ "liftgate-translation",
  "liftgate-types",
  "objc2-app-kit",
  "objc2-foundation",
@@ -2551,10 +3135,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "liftgate-sidebar-desktop"
+version = "0.3.67"
+dependencies = [
+ "base64",
+ "dunce",
+ "image",
+ "isthmus-awake",
+ "isthmus-clipboard",
+ "isthmus-core",
+ "isthmus-input",
+ "isthmus-input-apps",
+ "isthmus-language",
+ "isthmus-link",
+ "isthmus-link-protocol",
+ "isthmus-pasteboard",
+ "isthmus-state-file",
+ "objc2",
+ "objc2-app-kit",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "uuid",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "liftgate-sidebar-ffi"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-sidebar-core",
+ "liftgate-sidebar-desktop",
+ "liftgate-sidebar-startup",
+ "liftgate-translation",
  "serde",
  "serde_json",
  "tokio",
@@ -2562,18 +3175,19 @@ dependencies = [
 
 [[package]]
 name = "liftgate-sidebar-install"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "flate2",
  "liftgate-cli-args",
  "liftgate-core",
  "liftgate-executable-path",
+ "liftgate-sidebar-startup",
  "liftgate-state-file",
  "liftgate-transfer-progress",
  "liftgate-upgrade",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "tar",
  "tempfile",
  "thiserror",
@@ -2584,8 +3198,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "liftgate-sidebar-startup"
+version = "0.3.67"
+dependencies = [
+ "tempfile",
+ "winreg",
+]
+
+[[package]]
 name = "liftgate-spill"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-executable-path",
  "liftgate-types",
@@ -2597,7 +3219,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-state-file"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
  "serde_json",
@@ -2607,7 +3229,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-task-runner"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-scheduler",
  "tokio",
@@ -2615,11 +3237,11 @@ dependencies = [
 
 [[package]]
 name = "liftgate-timing-wheel"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-tool-failures"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
  "serde",
@@ -2630,14 +3252,14 @@ dependencies = [
 
 [[package]]
 name = "liftgate-tool-input"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "liftgate-tool-parser"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-codemode-js",
  "liftgate-v4a",
@@ -2647,7 +3269,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-tool-virtualizer"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-codex-cell",
  "liftgate-tool-input",
@@ -2658,18 +3280,29 @@ dependencies = [
 
 [[package]]
 name = "liftgate-transfer-progress"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde",
 ]
 
 [[package]]
+name = "liftgate-translation"
+version = "0.3.67"
+dependencies = [
+ "liftgate-types",
+ "serde",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "liftgate-ts-sdk-compact"
-version = "0.3.66"
+version = "0.3.67"
 
 [[package]]
 name = "liftgate-tui"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "clap",
  "comfy-table",
@@ -2698,7 +3331,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-types"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "base64",
  "liftgate-codemode-js",
@@ -2712,13 +3345,13 @@ dependencies = [
  "liftgate-xml-tools",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
 ]
 
 [[package]]
 name = "liftgate-upgrade"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "flate2",
  "liftgate-cli-args",
@@ -2726,7 +3359,7 @@ dependencies = [
  "liftgate-transfer-progress",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "tar",
  "thiserror",
  "tokio",
@@ -2736,7 +3369,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-usage-ledger"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-state-file",
  "liftgate-types",
@@ -2748,7 +3381,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-v4a"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "serde_json",
  "thiserror",
@@ -2756,7 +3389,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-web-access"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "axum",
  "base64",
@@ -2765,7 +3398,7 @@ dependencies = [
  "liftgate-state-file",
  "serde",
  "serde_json",
- "sha2",
+ "sha2 0.11.1",
  "thiserror",
  "tokio",
  "tokio-stream",
@@ -2776,21 +3409,21 @@ dependencies = [
 
 [[package]]
 name = "liftgate-web-build"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-executable-path",
 ]
 
 [[package]]
 name = "liftgate-wire-turns"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-types",
 ]
 
 [[package]]
 name = "liftgate-workbuddy-home"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "dunce",
  "liftgate-home-links",
@@ -2803,7 +3436,7 @@ dependencies = [
 
 [[package]]
 name = "liftgate-xml-tools"
-version = "0.3.66"
+version = "0.3.67"
 dependencies = [
  "liftgate-tool-parser",
  "serde",
@@ -2875,6 +3508,21 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
+
+[[package]]
+name = "mdns-sd"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ce8fbcff05ecc0559801370d5813fb22a1ea673631c8198b6d9eee45216303d1"
+dependencies = [
+ "fastrand",
+ "flume",
+ "if-addrs",
+ "log",
+ "mio",
+ "socket-pktinfo",
+ "socket2",
+]
 
 [[package]]
 name = "memchr"
@@ -3000,8 +3648,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d49e936b501e5c5bf01fda3a9452ff86dc3ea98ad5f283e1455153142d97518c"
 dependencies = [
  "bitflags",
+ "block2",
+ "libc",
  "objc2",
  "objc2-foundation",
+]
+
+[[package]]
+name = "objc2-application-services"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69282c2b5bc58fba07cb9de2113619532eb551e98efe3d8d695509ef45fbd53b"
+dependencies = [
+ "bitflags",
+ "libc",
+ "objc2-core-foundation",
 ]
 
 [[package]]
@@ -3011,8 +3672,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
 dependencies = [
  "bitflags",
+ "block2",
  "dispatch2",
  "objc2",
+]
+
+[[package]]
+name = "objc2-core-graphics"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
+dependencies = [
+ "bitflags",
+ "dispatch2",
+ "libc",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-io-surface",
 ]
 
 [[package]]
@@ -3028,6 +3704,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
  "bitflags",
+ "block2",
  "objc2",
  "objc2-core-foundation",
 ]
@@ -3038,8 +3715,43 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
 dependencies = [
+ "bitflags",
  "libc",
  "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-io-surface"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
+dependencies = [
+ "bitflags",
+ "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-security"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "709fe137109bd1e8b5a99390f77a7d8b2961dafc1a1c5db8f2e60329ad6d895a"
+dependencies = [
+ "bitflags",
+ "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-service-management"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b213642d6959cc6023ceb1217aa595eaaf09b8094ce95127c103cab611fe65e8"
+dependencies = [
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-foundation",
+ "objc2-security",
 ]
 
 [[package]]
@@ -3122,8 +3834,8 @@ version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "112d82ceb8c5bf524d9af484d4e4970c9fd5a0cc15ba14ad93dccd28873b0629"
 dependencies = [
- "digest",
- "hmac",
+ "digest 0.11.3",
+ "hmac 0.13.0",
 ]
 
 [[package]]
@@ -3158,13 +3870,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "poly1305"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e2d0073b297041425c7c3df6eb4792d598a15323fe63346852b092eca02904c"
+dependencies = [
+ "cpufeatures 0.3.1",
+ "universal-hash",
+]
+
+[[package]]
 name = "polyval"
 version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0fa31d631f2b2cb2a544d0aa321ce847a94764d701ca2becc411138b93d49cd"
 dependencies = [
  "cpubits",
- "cpufeatures",
+ "cpufeatures 0.3.1",
  "universal-hash",
 ]
 
@@ -3244,6 +3966,12 @@ dependencies = [
 
 [[package]]
 name = "r-efi"
+version = "5.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
+
+[[package]]
+name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
@@ -3256,7 +3984,16 @@ checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
 dependencies = [
  "chacha20",
  "getrandom 0.4.3",
- "rand_core",
+ "rand_core 0.10.1",
+]
+
+[[package]]
+name = "rand_core"
+version = "0.6.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+dependencies = [
+ "getrandom 0.2.17",
 ]
 
 [[package]]
@@ -3536,8 +4273,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
 dependencies = [
  "cfg-if",
- "cpufeatures",
- "digest",
+ "cpufeatures 0.3.1",
+ "digest 0.11.3",
+]
+
+[[package]]
+name = "sha2"
+version = "0.10.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.10.7",
 ]
 
 [[package]]
@@ -3547,8 +4295,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
 dependencies = [
  "cfg-if",
- "cpufeatures",
- "digest",
+ "cpufeatures 0.3.1",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -3616,6 +4364,52 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
 
 [[package]]
+name = "snafu"
+version = "0.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e45cb604038abb7b926b679887b3226d8d0f23874b66623625a0454be425a4b7"
+dependencies = [
+ "snafu-derive",
+]
+
+[[package]]
+name = "snafu-derive"
+version = "0.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "287f59010008f0d7cf5e3b03196d666c1acc46c8d3e9cf34c28a1a7157601e72"
+dependencies = [
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "snow"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9cdc2f454d9ede9afabf52b058a4b871c856df58efb1ffa8ea1e67e32c40c42f"
+dependencies = [
+ "blake2",
+ "chacha20poly1305",
+ "curve25519-dalek 5.1.1",
+ "getrandom 0.4.3",
+ "rustc_version",
+ "subtle",
+]
+
+[[package]]
+name = "socket-pktinfo"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ebed71a43801aa9e62b6d9a28c5b22802537920532af04b57138973e82961d26"
+dependencies = [
+ "libc",
+ "socket2",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "socket2"
 version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3623,6 +4417,27 @@ checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "spake2"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c5482afe85a0b6ce956c945401598dbc527593c77ba51d0a87a586938b1b893a"
+dependencies = [
+ "curve25519-dalek 4.1.4",
+ "hkdf",
+ "rand_core 0.6.4",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "spin"
+version = "0.9.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
+dependencies = [
+ "lock_api",
 ]
 
 [[package]]
@@ -3969,7 +4784,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
 dependencies = [
  "pin-project-lite",
+ "tracing-attributes",
  "tracing-core",
+]
+
+[[package]]
+name = "tracing-attributes"
+version = "0.1.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -4059,7 +4886,7 @@ version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f4987bdc12753382e0bec4a65c50738ffaabc998b9cdd1f952fb5f39b0048a96"
 dependencies = [
- "crypto-common",
+ "crypto-common 0.2.2",
  "ctutils",
 ]
 
@@ -4115,6 +4942,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "version_check"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
 name = "vt100"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4149,6 +4982,15 @@ name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
+
+[[package]]
+name = "wasip2"
+version = "1.0.4+wasi-0.2.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
+dependencies = [
+ "wit-bindgen",
+]
 
 [[package]]
 name = "wasm-bindgen"
@@ -4346,6 +5188,15 @@ dependencies = [
 
 [[package]]
 name = "windows-sys"
+version = "0.59.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+dependencies = [
+ "windows-targets",
+]
+
+[[package]]
+name = "windows-sys"
 version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
@@ -4431,6 +5282,22 @@ name = "winnow"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+
+[[package]]
+name = "winreg"
+version = "0.56.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
+dependencies = [
+ "cfg-if",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "wit-bindgen"
+version = "0.57.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "writeable"

@@ -11,6 +11,8 @@ use liftgate_sidebar_core::{
     set_active_provider, start_local_gateway,
 };
 use serde::Deserialize;
+mod maintenance;
+mod translation;
 use tokio::runtime::{Builder, Runtime};
 
 #[derive(Deserialize)]
@@ -24,6 +26,8 @@ struct Request {
 #[serde(rename_all = "snake_case")]
 enum Action {
     Snapshot(SnapshotOptions),
+    Translation(translation::Command),
+    Maintenance(maintenance::Operation),
     Gateway {
         target_override: Option<String>,
         expected_base_url: String,
@@ -46,6 +50,17 @@ async fn dispatch(request: Request) -> Result<String, SidebarError> {
         let _ = LEASE.set(liftgate_sidebar_core::hold_bundle(config)?);
     }
     match request.action {
+        Action::Maintenance(op) => {
+            return Ok(maintenance::run(config, op)
+                .await
+                .unwrap_or_else(|| serde_json::json!({"failure":"unsupported"}))
+                .to_string());
+        }
+        Action::Translation(command) => {
+            return Ok(translation::dispatch(request.config, command)
+                .await
+                .to_string());
+        }
         Action::Snapshot(options) => {
             let snapshot = fetch_snapshot(config, &options).await?;
             return Ok(serde_json::to_string(&snapshot).unwrap_or_else(|_| {
@@ -98,13 +113,32 @@ fn request_json(bytes: &[u8]) -> String {
 /// Input must point to a NUL-terminated string that remains valid for this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn liftgate_sidebar_request_v1(input: *const c_char) -> *mut c_char {
+    request_owned(input, request_json)
+}
+
+/// Local-only desktop commands. Never deserialize a gateway config or enter
+/// the gateway runtime here. Link owns a separate synchronous runtime.
+///
+/// # Safety
+/// Supply a live, NUL-terminated request and release the result via v1 free.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn liftgate_sidebar_desktop_v1(input: *const c_char) -> *mut c_char {
+    request_owned(input, liftgate_sidebar_desktop::request)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn liftgate_sidebar_shutdown_v1() {
+    liftgate_sidebar_desktop::shutdown();
+}
+
+fn request_owned(input: *const c_char, request: fn(&[u8]) -> String) -> *mut c_char {
     if input.is_null() {
         return std::ptr::null_mut();
     }
     catch_unwind(|| {
         // SAFETY: the caller keeps the input buffer live through this synchronous call.
         let bytes = unsafe { CStr::from_ptr(input) }.to_bytes();
-        CString::new(request_json(bytes))
+        CString::new(request(bytes))
             .map(CString::into_raw)
             .unwrap_or_default()
     })

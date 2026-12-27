@@ -15,7 +15,7 @@ typedef _Free = ffi.Void Function(ffi.Pointer<Utf8>);
 
 /// Keep the bundled code mapped for the life of the app. Only immutable input
 /// and symbol addresses cross the isolate boundary. The Rust runtime is shared.
-class RustSidebarClient implements SidebarBackend {
+class RustSidebarClient implements SidebarBackend, TranslationBackend {
   RustSidebarClient(SidebarLaunchConfig config)
     : _config = config.toRustConfigJson(),
       _bridge = _Bridge.load();
@@ -41,6 +41,13 @@ class RustSidebarClient implements SidebarBackend {
 
   String _input(Object action) =>
       jsonEncode({'config': _config, 'action': action});
+
+  @override
+  Future<JsonMap> translation(JsonMap command) {
+    final bridge = _bridge;
+    final input = _input({'translation': command});
+    return Isolate.run(() => bridge.invoke(input));
+  }
 
   Future<void> _command(SidebarTarget target, Object command) {
     final bridge = _bridge;
@@ -72,17 +79,33 @@ class RustSidebarClient implements SidebarBackend {
       _command(target, 'start_gateway');
 }
 
+/// A separate ABI deliberately omits gateway config and provider credentials.
+Future<JsonMap> maintenance(SidebarLaunchConfig config, Object op) {
+  final input = jsonEncode({
+    'config': config.toRustConfigJson(),
+    'action': {'maintenance': op},
+  });
+  final bridge = _Bridge.load();
+  return Isolate.run(() => bridge.invoke(input));
+}
+
+final _desktopBridge = _Bridge.load(symbol: 'liftgate_sidebar_desktop_v1');
+
+Future<JsonMap> desktopRequest(Object command) async {
+  final input = jsonEncode(command);
+  final bridge = _desktopBridge;
+  return Isolate.run(() => bridge.invoke(input));
+}
+
 class _Bridge {
   const _Bridge(this.requestAddress, this.freeAddress);
   final int requestAddress;
   final int freeAddress;
 
-  factory _Bridge.load() {
+  factory _Bridge.load({String symbol = "liftgate_sidebar_request_v1"}) {
     final lib = ffi.DynamicLibrary.open(_libraryPath());
     return _Bridge(
-      lib
-          .lookup<ffi.NativeFunction<_Request>>('liftgate_sidebar_request_v1')
-          .address,
+      lib.lookup<ffi.NativeFunction<_Request>>(symbol).address,
       lib
           .lookup<ffi.NativeFunction<_Free>>('liftgate_sidebar_free_string')
           .address,

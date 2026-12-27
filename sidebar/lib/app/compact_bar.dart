@@ -5,6 +5,7 @@ import '../features/gateway/format.dart';
 import '../theme/brand_icons.dart';
 import '../theme/desktop_theme.dart';
 import '../ui/panel_button.dart';
+import '../platform/window_move.dart';
 
 import 'sidebar_controller.dart';
 
@@ -20,16 +21,22 @@ class CollapsedBar extends StatelessWidget {
         ? snap?.overview.primaryQuota
         : null;
     final top = controller.resolvedPlacement == DockPlacement.top;
-    final status = switch (gateway?.connected) {
-      null => controller.gateway.error ?? (zh ? '连接中…' : 'Connecting…'),
-      false when gateway!.starting => zh ? '启动中…' : 'Starting…',
-      false when gateway!.error == 'access_denied' => zh ? '需授权' : 'Sign in',
-      false => zh ? '离线' : 'Offline',
-      true when quota != null => '${quota.remainingPct.round()}%',
-      _ => '${snap!.overview.loggedInCount}/${snap.overview.totalCount}',
-    };
+    final task = controller.desktop.summary;
+    final status = task.isNotEmpty
+        ? task
+        : switch (gateway?.connected) {
+            null => controller.gateway.error ?? (zh ? '连接中…' : 'Connecting…'),
+            false when gateway!.starting => zh ? '启动中…' : 'Starting…',
+            false when gateway!.error == 'access_denied' =>
+              zh ? '需授权' : 'Sign in',
+            false => zh ? '离线' : 'Offline',
+            true when quota != null => '${quota.remainingPct.round()}%',
+            _ => '${snap!.overview.loggedInCount}/${snap.overview.totalCount}',
+          };
     final reset = formatResetCountdown(quota?.resetsAtUnixMs, zh: zh);
-    final name = quota?.displayName ?? 'Liftgate';
+    final name = task.isNotEmpty
+        ? (zh ? '文件' : 'Files')
+        : quota?.displayName ?? 'Liftgate';
     final label = name.startsWith('Google Antigravity') ? 'Antigravity' : name;
     final tip = [
       name,
@@ -44,49 +51,61 @@ class CollapsedBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Semantics(
-            label: tip,
-            excludeSemantics: true,
-            button: true,
-            onTap: controller.toggleExpanded,
-            child: PanelButton(
-              onTap: controller.toggleExpanded,
-              padding: const EdgeInsets.only(left: 10, right: 6),
-              child: Row(
-                spacing: 6,
-                children: [
-                  BrandIcon(brandKey: quota?.brandKey ?? 'liftgate', size: 16),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.body.copyWith(fontWeight: FontWeight.w500),
+          child: MoveHandle(
+            mover: controller.mover,
+            child: Semantics(
+              label: tip,
+              excludeSemantics: true,
+              button: true,
+              onTap: task.isEmpty
+                  ? controller.toggleExpanded
+                  : controller.openFiles,
+              child: PanelButton(
+                onTap: task.isEmpty
+                    ? controller.toggleExpanded
+                    : controller.openFiles,
+                padding: const EdgeInsets.only(left: 10, right: 6),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    BrandIcon(
+                      brandKey: quota?.brandKey ?? 'liftgate',
+                      size: 16,
                     ),
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 65),
-                    child: Text(
-                      status,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.caption.copyWith(
-                        fontFeatures: tabularDigits,
-                        fontWeight: FontWeight.w600,
-                        color: gateway?.connected == false
-                            ? context.warning
-                            : context.meterColor(
-                                quota?.remainingPct,
-                                blocked: quota?.blocked ?? false,
-                              ),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-                  (top ? SymbolIcon.down : SymbolIcon.up).icon(
-                    context,
-                    size: 11,
-                  ),
-                ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 65),
+                      child: Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.caption.copyWith(
+                          fontFeatures: tabularDigits,
+                          fontWeight: FontWeight.w600,
+                          color: gateway?.connected == false
+                              ? context.warning
+                              : context.meterColor(
+                                  quota?.remainingPct,
+                                  blocked: quota?.blocked ?? false,
+                                ),
+                        ),
+                      ),
+                    ),
+                    (top ? SymbolIcon.down : SymbolIcon.up).icon(
+                      context,
+                      size: 11,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

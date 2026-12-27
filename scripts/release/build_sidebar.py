@@ -41,10 +41,15 @@ def require(path):
     return path
 
 
+def include_link_license(directory):
+    shutil.copy2(require(ROOT / "deps/isthmus-link/LICENSE"), directory / "LICENSE-Isthmus.txt")
+
+
 def macos(stage, output, arch):
     app = stage / "Liftgate Sidebar.app"
     source = UI / "build/macos/Build/Products/Release/liftgate_sidebar.app"
     shutil.copytree(source, app, symlinks=True)
+    include_link_license(app / "Contents/Resources")
     frameworks = app / "Contents/Frameworks"
     ffi = frameworks / "libliftgate_sidebar_ffi.dylib"
     shutil.copy2(require(output / ffi.name), ffi)
@@ -100,6 +105,7 @@ def package(target, output, destination):
             shutil.copytree(UI / f"build/windows/{arch}/runner/Release", root)
             shutil.copy2(require(output / "liftgate_sidebar_ffi.dll"), root)
             windows_runtime(root)
+            include_link_license(root)
             for file in ("liftgate_sidebar.exe", "flutter_windows.dll", "data/app.so", "data/icudtl.dat"):
                 require(root / file)
             return Path(shutil.make_archive(str(prefix), "zip", stage, root.name))
@@ -108,6 +114,7 @@ def package(target, output, destination):
             root = macos(stage, output, arch)
         else:
             shutil.copytree(UI / f"build/linux/{arch}/release/bundle", root, symlinks=True)
+            include_link_license(root)
             shutil.copy2(require(output / "libliftgate_sidebar_ffi.so"), root / "lib")
             for file in ("liftgate_sidebar", "lib/libflutter_linux_gtk.so", "lib/libapp.so", "data/icudtl.dat"):
                 require(root / file)
@@ -134,7 +141,7 @@ def main():
         match = re.fullmatch(r"sidebar-v([0-9]+\.[0-9]+\.[0-9]+)(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?", args.tag)
         if not match:
             parser.error("expected sidebar-vX.Y.Z with an optional prerelease suffix")
-        version = ["--build-name", match[1]]
+        version = ["--build-name", match[1], f"--dart-define=SIDEBAR_VERSION={args.tag.removeprefix('sidebar-v')}"]
     flutter = shutil.which("flutter")
     if not flutter:
         parser.error("Flutter SDK not on PATH")

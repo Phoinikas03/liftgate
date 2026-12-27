@@ -4,12 +4,24 @@ import 'package:flutter/foundation.dart';
 
 import '../config/preferences_store.dart';
 import '../config/sidebar_config.dart';
+import '../features/desktop/controller.dart';
 import '../features/gateway/backend.dart';
 import '../features/gateway/gateway_controller.dart';
+import '../features/translation/translation_controller.dart';
 import '../features/usage/activity_mode.dart';
 import '../platform/desktop_shell.dart';
+import '../platform/window_move.dart';
 
-enum PanelPage { accounts, usage, settings, gateway }
+enum PanelPage {
+  accounts,
+  usage,
+  settings,
+  gateway,
+  translation,
+  files,
+  devices,
+  system,
+}
 
 /// Coordinates desktop presentation, navigation and preferences. Features
 /// own their own clients, pending operations and timers.
@@ -33,9 +45,173 @@ class SidebarController extends ChangeNotifier {
 
   final SidebarLaunchConfig launchConfig;
   final DesktopShell _shell;
+  WindowMover? get mover =>
+      _shell is WindowMover ? _shell as WindowMover : null;
   final PreferencesStore? _store;
   final bool Function()? systemIsZhResolver;
   late final GatewayController gateway;
+  late final desktop = DesktopController(
+    _store,
+    () => zh,
+    showToast,
+    launchConfig,
+  );
+  bool get native => _shell is NativeDesktopShell;
+  late final translation = TranslationController(
+    _store,
+    desktop: native ? desktop : null,
+  );
+  String? incoming;
+  String? selection;
+  Timer? _expireSelection;
+  Future<void> importText(String text, {String? token}) async {
+    if (_disposed) return;
+    openTranslation();
+    if (translation.editor.text.isNotEmpty && translation.editor.text != text) {
+      incoming = text;
+      selection = token;
+      notifyListeners();
+    } else {
+      translation.fill(text, token);
+    }
+  }
+
+  void resolveImport(bool replace) {
+    if (replace && incoming != null) translation.fill(incoming!, selection);
+    incoming = selection = null;
+    notifyListeners();
+  }
+
+  void openFiles() {
+    showPage(PanelPage.files);
+    setExpanded(true);
+  }
+
+  void openSystem() {
+    showPage(PanelPage.system);
+    setExpanded(true);
+  }
+
+  void _desktopChanged() {
+    if (_disposed) return;
+    if (page == PanelPage.devices && desktop.link == null) {
+      _pages.remove(PanelPage.devices);
+    }
+    if (_shell case final NativeDesktopShell shell) {
+      shell.setWide(
+        desktop.wide &&
+            [
+              PanelPage.translation,
+              PanelPage.files,
+              PanelPage.devices,
+              PanelPage.system,
+            ].contains(page),
+      );
+    }
+    _syncTraySummary();
+    notifyListeners();
+  }
+
+  bool get selectionEnabled =>
+      _shell is NativeDesktopShell && _shell.selectionEnabled;
+  String get selectionKey =>
+      _shell is NativeDesktopShell ? _shell.selectionKey : 'U';
+  void bindSelection(String next) {
+    if (_shell case final NativeDesktopShell shell) {
+      final previous = shell.selectionKey;
+      if (next == previous ||
+          next == 'L' ||
+          !RegExp(r'^[A-Z]$').hasMatch(next)) {
+        return;
+      }
+      shell.selectionKey = next;
+      if (shell.selectionEnabled && !shell.configureSelection(true)) {
+        shell.selectionKey = previous;
+        shell.configureSelection(true);
+        showToast(zh ? '快捷键不可用' : 'Shortcut unavailable');
+      } else {
+        try {
+          _store?.update((p) => p['selection_key'] = next);
+        } catch (_) {
+          showToast(zh ? '无法保存' : 'Could not save');
+        }
+      }
+      notifyListeners();
+    }
+  }
+
+  void toggleSelection(bool enabled) {
+    if (_shell case final NativeDesktopShell shell) {
+      shell.ownsDesktop = desktop.owner;
+      if (!shell.configureSelection(enabled)) {
+        showToast(zh ? '快捷键不可用' : 'Shortcut unavailable');
+        return;
+      }
+      try {
+        _store?.update((p) => p['selection_enabled'] = enabled);
+      } catch (_) {
+        showToast(zh ? '无法保存' : 'Could not save');
+      }
+      notifyListeners();
+    }
+  }
+
+  int _lockEpoch = 0;
+  Future<void> captureText() async {
+    final epoch = _lockEpoch;
+    try {
+      final text = await DesktopController.platform.invokeMethod<String>('ocr');
+      if (epoch != _lockEpoch || _disposed) return;
+      if (text != null && text.trim().isNotEmpty) {
+        await importText(text);
+        return;
+      }
+    } catch (_) {
+      /* The screen picker can be cancelled or denied. */
+    }
+    showToast(zh ? '未识别到文字' : 'No text recognized');
+  }
+
+  Future<void> selectText() async {
+    final epoch = _lockEpoch;
+    final check = await desktop.call({'selection_allowed': desktop.excluded});
+    if (_disposed ||
+        epoch != _lockEpoch ||
+        check?['allowed'] != true ||
+        !selectionEnabled) {
+      return;
+    }
+    try {
+      final data = await DesktopController.platform
+          .invokeMapMethod<String, dynamic>('selection');
+      if (data?['text'] case final String text) {
+        if (_disposed || epoch != _lockEpoch || !selectionEnabled) return;
+        _expireSelection?.cancel();
+        _expireSelection = Timer(const Duration(minutes: 2), () {
+          selection = null;
+          translation.expireSelection();
+          unawaited(
+            DesktopController.platform
+                .invokeMethod<void>('discard')
+                .catchError((_) {}),
+          );
+        });
+        await importText(text, token: data?['token']);
+        return;
+      }
+    } catch (_) {
+      /* A missing or protected selection remains manual. */
+    }
+    openTranslation();
+    showToast(zh ? '无法获取选区，请手动粘贴' : 'No selection. Paste manually.');
+  }
+
+  void setDrop(bool hover) {
+    if (_disposed) return;
+    desktop.changeHover(hover);
+    if (_shell case final NativeDesktopShell shell) shell.setDrop(hover);
+  }
+
   final _pages = [PanelPage.accounts];
   SidebarPrefs _prefs = const SidebarPrefs();
   bool _expanded;
@@ -67,6 +243,31 @@ class SidebarController extends ChangeNotifier {
       clearTargetOverride:
           launchConfig.listen != null || launchConfig.remote != null,
     );
+    if (_shell case final NativeDesktopShell shell) {
+      await desktop.run('claim');
+      if (_disposed) return;
+      desktop.addListener(_desktopChanged);
+      shell.ownsDesktop = desktop.owner;
+      shell.onSelection = selectText;
+      shell.onLock = () {
+        _lockEpoch++;
+        _expireSelection?.cancel();
+        incoming = selection = null;
+        translation.lock();
+        unawaited(
+          DesktopController.platform
+              .invokeMethod<void>('discard')
+              .catchError((_) {}),
+        );
+        setExpanded(false);
+        unawaited(desktop.run('pause'));
+      };
+      final key = _store?.read('selection_key');
+      if (key is String && key != 'L' && RegExp(r'^[A-Z]$').hasMatch(key)) {
+        shell.selectionKey = key;
+      }
+      shell.selectionEnabled = _store?.read('selection_enabled') == true;
+    }
     await _shell.initialize(
       placement: _prefs.dockPlacement,
       expanded: _expanded,
@@ -74,6 +275,13 @@ class SidebarController extends ChangeNotifier {
       onToggle: toggleExpanded,
       onBlur: _handleWindowBlur,
       actions: [
+        (zh: '翻译', en: 'Translate', run: openTranslation),
+        (zh: '文件与设备', en: 'Files and devices', run: openFiles),
+        (
+          zh: '暂停剪贴板、键鼠与唤醒',
+          en: 'Pause clipboard, input and wake',
+          run: () => desktop.run('pause'),
+        ),
         (
           zh: '打开 Web 控制台',
           en: 'Open Web Dashboard',
@@ -106,6 +314,12 @@ class SidebarController extends ChangeNotifier {
   }
 
   void _gatewayChanged() {
+    translation.attach(gateway.translations, gateway.target);
+    if (page == PanelPage.translation &&
+        translation.model == null &&
+        translation.catalogError == null) {
+      unawaited(translation.refresh());
+    }
     if (_pages.contains(PanelPage.usage) &&
         (gateway.snapshot?.gateway.connected != true ||
             _currentSource != _usageSource)) {
@@ -125,7 +339,12 @@ class SidebarController extends ChangeNotifier {
       true when quota != null => '${quota.remainingPct.round()}%',
       true => '${overview!.loggedInCount}/${overview.totalCount}',
     };
-    unawaited(_shell.updateTraySummary(summary, zh: zh));
+    unawaited(
+      _shell.updateTraySummary(
+        desktop.summary.isEmpty ? summary : desktop.summary,
+        zh: zh,
+      ),
+    );
   }
 
   void reopen(SidebarLaunchConfig config) {
@@ -153,7 +372,11 @@ class SidebarController extends ChangeNotifier {
     if (_disposed || _expanded == next) return;
     _expanded = next;
     if (!next) {
-      _pages.length = 1;
+      if (page == PanelPage.translation) {
+        translation.focus.unfocus();
+      } else if (page != PanelPage.files && page != PanelPage.devices) {
+        _pages.length = 1;
+      }
     }
     notifyListeners();
     if (!next && !_prefs.showCompactBar) {
@@ -163,19 +386,44 @@ class SidebarController extends ChangeNotifier {
     unawaited(
       _shell.applyLayout(placement: _prefs.dockPlacement, expanded: _expanded),
     );
-    if (_expanded) {
+    if (_expanded && page == PanelPage.accounts) {
       unawaited(gateway.refresh());
     }
   }
 
   void _handleWindowBlur() {
+    if (desktop.picking ||
+        desktop.hover ||
+        desktop.confirming ||
+        page == PanelPage.devices ||
+        page == PanelPage.system) {
+      return;
+    }
+    if (page == PanelPage.translation && translation.focus.hasFocus) return;
     if (_expanded && !_prefs.pinned && _prefs.autoCollapseOnBlur) {
       setExpanded(false);
     }
   }
 
+  void openTranslation() {
+    showPage(PanelPage.translation);
+    setExpanded(true);
+    unawaited(translation.refresh());
+  }
+
   void showPage(PanelPage next) {
     if (page == next) return;
+    if (_shell case final NativeDesktopShell shell) {
+      shell.setWide(
+        desktop.wide &&
+            [
+              PanelPage.files,
+              PanelPage.devices,
+              PanelPage.translation,
+              PanelPage.system,
+            ].contains(next),
+      );
+    }
     final index = _pages.indexOf(next);
     if (index >= 0) {
       _pages.length = index + 1;
@@ -189,7 +437,7 @@ class SidebarController extends ChangeNotifier {
   void back() {
     if (_pages.length > 1) {
       _pages.removeLast();
-      notifyListeners();
+      _desktopChanged();
     } else if (gateway.selectedInstance != null) {
       gateway.selectInstance(null);
     } else {
@@ -208,6 +456,7 @@ class SidebarController extends ChangeNotifier {
   }
 
   void setDockPlacement(DockPlacement placement) {
+    mover?.resetPosition();
     _updatePrefs(_prefs.copyWith(dockPlacement: placement));
     unawaited(_shell.applyLayout(placement: placement, expanded: _expanded));
   }
@@ -269,6 +518,7 @@ class SidebarController extends ChangeNotifier {
 
   Future<void> quitApp() async {
     if (_disposed) return;
+    if (native) await desktop.run('quit');
     dispose();
     await _shell.quit();
   }
@@ -288,6 +538,9 @@ class SidebarController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _expireSelection?.cancel();
+    translation.dispose();
+    desktop.dispose();
     gateway.dispose();
     _toastTimer?.cancel();
     _shell.dispose();

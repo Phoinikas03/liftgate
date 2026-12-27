@@ -9,6 +9,8 @@ import 'package:nativeapi_flutter/nativeapi_flutter.dart'
     show ColorToNative, ImageAsset, RectToNative;
 
 import '../config/sidebar_config.dart';
+import '../config/preferences_store.dart';
+import 'window_move.dart';
 
 typedef TrayAction = ({String zh, String en, VoidCallback run});
 
@@ -43,14 +45,138 @@ abstract interface class DesktopShell {
   void dispose();
 }
 
-class NativeDesktopShell implements DesktopShell {
+class NativeDesktopShell implements DesktopShell, WindowMover {
+  PreferencesStore? _store;
+  late String _positionKey;
+  WindowAnchor? _anchor;
+  Offset? _offset;
+  @override
+  bool moving = false;
+
+  // Flutter globalPosition is in logical pixels relative to this window.
+  // Use the mouse event itself, not a later system cursor sample. AppKit can
+  // coalesce events and remote pointers need not move the hardware cursor.
+  @override
+  void prepareMove(Offset local) {
+    _offset = local;
+  }
+
+  @override
+  void move(Offset local) {
+    final offset = _offset;
+    final win = _window;
+    if (offset == null || _hidden || win == null) return;
+    moving = true;
+    _blurTimer?.cancel();
+    final position = win.position;
+    final delta = local - offset;
+    win.position = na.Point(x: position.x + delta.dx, y: position.y + delta.dy);
+  }
+
+  @override
+  void finishMove({bool cancel = false}) {
+    _offset = null;
+    if (!moving) return;
+    moving = false;
+    if (!cancel && !_hidden && _window != null) {
+      final bounds = _window!.bounds;
+      _displayId = null;
+      final area = _workArea(
+        Offset(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2),
+      );
+      if (area != null) {
+        final upper = bounds.y + bounds.height / 2 <= area.center.dy;
+        final half = _placement.resolvedForHost() == DockPlacement.top
+            ? 17.0
+            : 19.0;
+        final grip = bounds.y + (upper ? half : bounds.height - half);
+        _anchor = WindowAnchor(
+          _displayId!,
+          ((bounds.x + bounds.width / 2 - area.left) / area.width).clamp(
+            0.0,
+            1.0,
+          ),
+          ((grip - area.top) / area.height).clamp(0.0, 1.0),
+          upper,
+        );
+        _savePosition();
+      }
+    }
+    _scheduleLayout(Duration.zero);
+  }
+
+  void _savePosition() {
+    try {
+      _store?.update((prefs) {
+        if (_anchor case final anchor?) {
+          prefs[_positionKey] = anchor.encode();
+        } else {
+          prefs.remove(_positionKey);
+        }
+      });
+    } on Exception {
+      // A read-only state directory still permits moving this window.
+    }
+  }
+
+  @override
+  void resetPosition() {
+    _anchor = null;
+    _displayId = null;
+    _savePosition();
+    _scheduleLayout(Duration.zero);
+  }
+
   static const _display = MethodChannel('liftgate/sidebar/display');
   static const _app = na.Application.instance;
   static const _screens = na.DisplayManager.instance;
 
   na.Window? _window;
   na.TrayIcon? _tray;
-  na.Shortcut? _shortcut;
+  na.Shortcut? _shortcut, _selection;
+  bool ownsDesktop = false, selectionEnabled = false;
+  VoidCallback? onSelection, onLock;
+  bool _wide = false, _drop = false;
+  void setWide(bool v) {
+    if (v != _wide) {
+      _wide = v;
+      _scheduleLayout(Duration.zero);
+    }
+  }
+
+  void setDrop(bool v) {
+    if (v != _drop) {
+      _drop = v;
+      _scheduleLayout(Duration.zero);
+    }
+  }
+
+  String selectionKey = 'U';
+  bool configureSelection(bool value) {
+    if (_selection case final previous?) {
+      na.ShortcutManager.instance.unregisterWithId(previous.id);
+    }
+    _selection = null;
+    if (value && ownsDesktop && onSelection != null) {
+      try {
+        _selection = na.ShortcutManager.instance.registerWithOptions(
+          na.ShortcutOptions(
+            accelerator: Platform.isMacOS
+                ? 'Cmd+Shift+$selectionKey'
+                : 'Ctrl+Shift+$selectionKey',
+            callback: onSelection!,
+            description: 'Translate selected text',
+            scope: na.ShortcutScope.global,
+            enabled: true,
+          ),
+        );
+      } on Exception {
+        _selection = null;
+      }
+    }
+    selectionEnabled = _selection?.isEnabled == true;
+    return selectionEnabled == value;
+  }
 
   @override
   String? get shortcutHint => _shortcut?.isEnabled == true
@@ -84,13 +210,26 @@ class NativeDesktopShell implements DesktopShell {
     final key = Platform.isWindows ? path.toLowerCase() : path;
     final id =
         'dev.liftgate.sidebar|$key|${config.listen ?? ''}|${config.remote ?? ''}';
+    _store = PreferencesStore(dir);
+    _positionKey = 'position:${config.listen ?? ""}:${config.remote ?? ""}';
+    if (config.initialEdge == null) {
+      _anchor = WindowAnchor.decode(_store!.read(_positionKey));
+      _displayId = _anchor?.display;
+    }
     final options = [
       if (config.initialEdge case final edge?) '--edge=${edge.toWire()}',
       if (config.initialLocale case final lang?) '--lang=${lang.toWire()}',
     ];
     if (!_app.requestSingleInstanceLock(id, options)) return false;
     _appListener = _app.addListener((event) {
-      if (event is na.ApplicationSecondInstanceEvent) {
+      if (event is na.ApplicationSystemSessionChangedEvent &&
+          [
+            na.SystemSessionChangeReason.consoleDisconnect,
+            na.SystemSessionChangeReason.sessionLock,
+            na.SystemSessionChangeReason.sessionLogoff,
+          ].contains(event.sessionChangeReason)) {
+        onLock?.call();
+      } else if (event is na.ApplicationSecondInstanceEvent) {
         reopen(SidebarLaunchConfig.fromArgs(event.arguments));
       } else if (event is na.ApplicationReopenedEvent) {
         reopen(const SidebarLaunchConfig());
@@ -129,7 +268,7 @@ class NativeDesktopShell implements DesktopShell {
           // delivered. Let the explicit toggle consume the same gesture.
           _blurTimer?.cancel();
           _blurTimer = Timer(const Duration(milliseconds: 180), () {
-            if (_expanded && !win.isFocused) onBlur();
+            if (_expanded && !moving && !win.isFocused) onBlur();
           });
         } else if (event is na.WindowScaleFactorChangedEvent) {
           _scheduleLayout();
@@ -159,14 +298,15 @@ class NativeDesktopShell implements DesktopShell {
 
     void toggle() {
       _blurTimer?.cancel();
-      if (!_expanded) _displayId = null;
+      if (!_expanded && _anchor == null) _displayId = null;
       onToggle();
     }
 
     final accelerator = Platform.isMacOS ? 'Cmd+Shift+L' : 'Ctrl+Shift+L';
     try {
       final shortcuts = na.ShortcutManager.instance;
-      if (shortcuts.isSupported()) {
+      if (ownsDesktop && shortcuts.isSupported()) {
+        configureSelection(selectionEnabled);
         _shortcut = shortcuts.registerWithOptions(
           na.ShortcutOptions(
             accelerator: accelerator,
@@ -236,6 +376,7 @@ class NativeDesktopShell implements DesktopShell {
     _layoutTimer?.cancel();
     _expanded = false;
     _hidden = true;
+    finishMove(cancel: true);
     _window?.hide();
   }
 
@@ -260,7 +401,7 @@ class NativeDesktopShell implements DesktopShell {
     _placement = placement;
     _expanded = expanded;
     final win = _window;
-    if (win == null) return;
+    if (win == null || moving) return;
     // AppKit pumps Flutter messages while waiting for a matching frame.
     // A nested resize would replace that frame and stall the outer resize.
     _layoutPending = true;
@@ -272,12 +413,19 @@ class NativeDesktopShell implements DesktopShell {
         _layoutPending = false;
         final area = _workArea();
         if (area == null) break;
-        win.bounds = computeWindowRect(
+        final docked = computeWindowRect(
           placement: _placement.resolvedForHost(),
           expanded: _expanded,
           workArea: area,
           expandedHeight: _height,
-        ).toNative();
+          wide: _wide,
+          drop: _drop,
+        );
+        final handle = _placement.resolvedForHost() == DockPlacement.top
+            ? 34.0
+            : 38.0;
+        win.bounds = (_anchor?.place(area, docked.size, handle) ?? docked)
+            .toNative();
       }
     } finally {
       _settingBounds = false;
@@ -292,7 +440,7 @@ class NativeDesktopShell implements DesktopShell {
     }
   }
 
-  Rect? _workArea() {
+  Rect? _workArea([Offset? point]) {
     final displays = _screens.getAll();
     if (displays.isEmpty) return null;
     final cursor = _screens.getCursorPosition();
@@ -304,7 +452,7 @@ class NativeDesktopShell implements DesktopShell {
         origin.y,
         size.width,
         size.height,
-      ).contains(Offset(cursor.x, cursor.y));
+      ).contains(point ?? Offset(cursor.x, cursor.y));
     }
 
     final display =
@@ -328,10 +476,14 @@ class NativeDesktopShell implements DesktopShell {
     required bool expanded,
     required Rect workArea,
     double expandedHeight = 400,
+    bool wide = false,
+    bool drop = false,
   }) {
     final top = placement == DockPlacement.top;
     final size = expanded
-        ? Size(412, expandedHeight)
+        ? Size(wide ? 608 : 412, expandedHeight)
+        : drop
+        ? const Size(290, 64)
         : Size(top ? 208 : 222, top ? 34 : 38);
     final width = math.min(size.width, math.max(1.0, workArea.width - 24));
     final height = math.min(size.height, math.max(1.0, workArea.height - 24));
@@ -385,6 +537,7 @@ class NativeDesktopShell implements DesktopShell {
       action.item.removeListener(action.listener);
     }
     _actions.clear();
+    configureSelection(false);
     if (_shortcut case final shortcut?) {
       na.ShortcutManager.instance.unregisterWithId(shortcut.id);
     }

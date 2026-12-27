@@ -26,6 +26,17 @@ class SettingsSheet extends StatelessWidget {
           DockPlacement.top: zh ? '顶部' : 'Top',
           DockPlacement.bottomRight: zh ? '右下角' : 'Bottom right',
         }, c.setDockPlacement),
+        if (c.mover case final mover?)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PanelButton(
+              onTap: mover.resetPosition,
+              child: Text(
+                zh ? '恢复停靠位置' : 'Restore dock position',
+                style: context.caption.copyWith(color: context.colors.primary),
+              ),
+            ),
+          ),
         SettingChoice(zh ? '语言' : 'Language', p.locale, {
           SidebarLocale.auto: auto,
           SidebarLocale.zh: '中文',
@@ -52,6 +63,20 @@ class SettingsSheet extends StatelessWidget {
           zh ? '显示未登录和已停用的账号' : 'Show signed-out and disabled accounts',
           p.showOfflineInstances,
           c.setShowOfflineInstances,
+        ),
+        PanelButton(
+          onTap: c.openSystem,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  zh ? '系统与权限 · 关于' : 'System, permissions & about',
+                  style: context.body,
+                ),
+              ),
+              SymbolIcon.next.icon(context, size: 11),
+            ],
+          ),
         ),
         if (c.shortcutHint case final hint?)
           ValueRow(zh ? '展开或收起' : 'Toggle sidebar', hint),

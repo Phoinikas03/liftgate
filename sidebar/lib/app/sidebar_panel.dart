@@ -7,6 +7,11 @@ import '../features/gateway/connection_view.dart';
 import '../features/gateway/format.dart';
 import '../features/gateway/gateway_view.dart';
 import '../features/usage/usage_view.dart';
+import '../features/translation/translation_view.dart';
+import '../features/desktop/devices_view.dart';
+import '../features/desktop/files_view.dart';
+import '../features/desktop/system_view.dart';
+import '../features/desktop/widgets.dart';
 import '../theme/brand_icons.dart';
 import '../theme/desktop_theme.dart';
 import '../ui/panel_button.dart';
@@ -34,6 +39,38 @@ class ExpandedPanel extends StatelessWidget {
     final top = c.resolvedPlacement == DockPlacement.top;
     void usage() => c.showPage(PanelPage.usage);
     final (title, content) = switch (page) {
+      PanelPage.files => (zh ? '文件' : 'Files', FilesView(c)),
+      PanelPage.devices => (zh ? '设备' : 'Devices', DevicesView(c.desktop)),
+      PanelPage.system => (zh ? '系统与权限' : 'System', SystemView(c)),
+      PanelPage.translation => (
+        zh ? '翻译' : 'Translate',
+        Column(
+          children: [
+            if (c.incoming != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: Note(
+                      zh ? '用新选区替换草稿？' : 'Replace draft with incoming text?',
+                    ),
+                  ),
+                  DeskButton(zh ? '保留' : 'Keep', () => c.resolveImport(false)),
+                  DeskButton(
+                    zh ? '替换' : 'Replace',
+                    () => c.resolveImport(true),
+                    primary: true,
+                  ),
+                ],
+              ),
+            TranslationView(
+              controller: c.translation,
+              zh: zh,
+              onOcr: context.mac ? c.captureText : null,
+              onChat: () => g.openWebRoute('/chat'),
+            ),
+          ],
+        ),
+      ),
       PanelPage.settings => (
         zh ? '设置' : 'Settings',
         SettingsSheet(controller: c),
@@ -97,6 +134,7 @@ class ExpandedPanel extends StatelessWidget {
     };
     final accountPage = home || page == PanelPage.usage;
     return PanelFrame(
+      mover: c.mover,
       title: title,
       zh: zh,
       top: top,
@@ -110,7 +148,30 @@ class ExpandedPanel extends StatelessWidget {
             )
           : null,
       actions: [
+        if ([
+          PanelPage.files,
+          PanelPage.devices,
+          PanelPage.translation,
+          PanelPage.system,
+        ].contains(page))
+          Command(
+            SymbolIcon.expand,
+            zh ? '切换宽度' : 'Toggle width',
+            c.desktop.toggleWide,
+            active: c.desktop.wide,
+          ),
         if (home) ...[
+          Command(
+            SymbolIcon.folder,
+            zh ? '文件与设备' : 'Files and devices',
+            c.openFiles,
+            active: c.desktop.summary.isNotEmpty,
+          ),
+          Command(
+            SymbolIcon.translate,
+            zh ? '翻译' : 'Translate',
+            c.openTranslation,
+          ),
           Command(
             SymbolIcon.refresh,
             zh ? '刷新配额' : 'Refresh quota',
