@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../config/sidebar_config.dart';
+import '../features/desktop/widgets.dart' show Note;
 import '../theme/desktop_theme.dart';
 import '../ui/panel_button.dart';
 import '../ui/panel_row.dart';
 import '../ui/setting_rows.dart';
 
+import 'shortcut_setting.dart';
 import 'sidebar_controller.dart';
 
 class SettingsSheet extends StatelessWidget {
@@ -21,6 +23,27 @@ class SettingsSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (c.native && c.desktop.connectable) ...[
+          if (c.desktop.owner) ...[
+            ShortcutSetting(c),
+            SettingToggle(
+              zh ? '拖动文件时显示接收区' : 'Show target while dragging files',
+              c.dragHints,
+              c.toggleDragHints,
+            ),
+            if (c.dragUnavailable)
+              Note(
+                zh ? '系统拖放提示不可用，可重新开启或把文件拖到已显示的悬浮条。' : 'Drag preview unavailable. Retry or drop onto the visible bar.',
+                warning: true,
+              ),
+          ],
+          PanelRow(
+            title: zh ? '设备配对与剪贴板同步' : 'Pair devices & share clipboard',
+            onTap: c.openDevices,
+            trailing: SymbolIcon.next.icon(context, size: 11),
+          ),
+          const Divider(),
+        ],
         SettingChoice(zh ? '悬浮条位置' : 'Dock position', p.dockPlacement, {
           DockPlacement.auto: zh ? '自动' : 'Automatic',
           DockPlacement.top: zh ? '顶部' : 'Top',
@@ -64,19 +87,12 @@ class SettingsSheet extends StatelessWidget {
           p.showOfflineInstances,
           c.setShowOfflineInstances,
         ),
-        PanelButton(
+        PanelRow(
+          title: context.mac
+              ? (zh ? '键鼠、唤醒与系统设置' : 'Input, wake & system settings')
+              : (zh ? '唤醒与系统设置' : 'Wake & system settings'),
           onTap: c.openSystem,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  zh ? '系统与权限 · 关于' : 'System, permissions & about',
-                  style: context.body,
-                ),
-              ),
-              SymbolIcon.next.icon(context, size: 11),
-            ],
-          ),
+          trailing: SymbolIcon.next.icon(context, size: 11),
         ),
         if (c.shortcutHint case final hint?)
           ValueRow(zh ? '展开或收起' : 'Toggle sidebar', hint),
