@@ -17,6 +17,7 @@ typedef _Draft = ({
   String language,
   String purpose,
   bool independent,
+  bool automaticSelection,
   DateTime expires,
 });
 
@@ -64,13 +65,15 @@ class TranslationController extends ChangeNotifier {
   }
 
   Timer? _detect;
-  void fill(String text, [String? token]) {
+  bool selectionDraft = false;
+  void fill(String text, [String? token, bool fromSelection = false]) {
     editor.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
     changed(edit: true);
     selectionToken = token;
+    selectionDraft = fromSelection;
     focus.requestFocus();
   }
 
@@ -169,14 +172,18 @@ class TranslationController extends ChangeNotifier {
   // Only a fresh shortcut selection can opt in. The normal draft,
   // clipboard, drops and OCR never arm an automatic submission.
   bool _submitSelection = false;
-  void cancelSelectionSubmission() => _submitSelection = false;
+  void cancelSelectionSubmission() {
+    _submitSelection = false;
+    if (_queued?.automaticSelection == true) withdraw();
+  }
 
   void translateSelection() {
-    if (purpose != 'translate' || busy || composing) return;
+    if (composing) return;
+    setPurpose('translate');
     if (loading) {
       _submitSelection = true;
     } else if (catalogError == null) {
-      submit();
+      submit(automaticSelection: true);
     }
   }
 
@@ -233,7 +240,7 @@ class TranslationController extends ChangeNotifier {
     } else {
       notifyListeners();
     }
-    if (submitPending) submit();
+    if (submitPending) submit(automaticSelection: true);
   }
 
   void choose(Model next) {
@@ -269,6 +276,7 @@ class TranslationController extends ChangeNotifier {
   void changed({bool edit = false}) {
     _submitSelection = false;
     if (edit) {
+      selectionDraft = false;
       selectionToken = null;
       source = null;
       _detect?.cancel();
@@ -368,7 +376,7 @@ class TranslationController extends ChangeNotifier {
     }
   }
 
-  void submit() {
+  void submit({bool automaticSelection = false}) {
     _submitSelection = false;
     if (!canSubmit || composing) return;
     final draft = (
@@ -379,6 +387,7 @@ class TranslationController extends ChangeNotifier {
       language: language,
       purpose: purpose,
       independent: independent,
+      automaticSelection: automaticSelection,
       expires: DateTime.now().add(const Duration(minutes: 2)),
     );
     withdrawn = false;

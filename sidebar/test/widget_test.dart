@@ -5,6 +5,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liftgate_sidebar/main.dart';
+import 'package:liftgate_sidebar/ui/panel_frame.dart';
+import 'package:liftgate_sidebar/features/desktop/controller.dart'
+    show DesktopController;
+import 'package:liftgate_sidebar/features/desktop/input_device.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liftgate_sidebar/features/gateway/backend.dart';
 import 'package:liftgate_sidebar/config/sidebar_config.dart';
@@ -166,7 +170,127 @@ class _RecordingDesktopShell implements DesktopShell {
   }) async {}
 }
 
+class _InputSettings extends DesktopController {
+  _InputSettings()
+    : super(null, () => false, (_) {}, const SidebarLaunchConfig(), () {});
+
+  int serial = 0;
+  JsonMap settings = {
+    'enabled': false,
+    'mouse': {
+      'devices': [],
+      'defaults': {'pointerSpeed': 10, 'linesPerNotch': 3},
+    },
+    'futureField': 42,
+  };
+
+  @override
+  Future<JsonMap?> call(Object command) async {
+    if (command is Map && command.containsKey('wait')) return null;
+    if (command case {'apply': final JsonMap next}) settings = next;
+    return {
+      'owner': true,
+      'seq': ++serial,
+      'input': {
+        'settings': settings,
+        'devices': [
+          {
+            'id': 'mouse-1',
+            'kind': 'mouse',
+            'name': 'Office',
+            'connected': true,
+          },
+          {
+            'id': 'pad-1',
+            'kind': 'trackpad',
+            'name': 'Touch',
+            'connected': true,
+          },
+        ],
+      },
+    };
+  }
+}
+
 void main() {
+  testWidgets(
+    'returning to a panel keeps scroll offsets separate from expanded sections',
+    (tester) async {
+      Future<void> page(String name) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Material(
+              child: PanelFrame(
+                title: name,
+                zh: false,
+                top: true,
+                onCollapse: () {},
+                scrollKey: name,
+                footer: const SizedBox.shrink(),
+                child: name == 'system'
+                    ? const Column(
+                        children: [
+                          ExpansionTile(
+                            title: Text('Excluded apps'),
+                            children: [Text('App list')],
+                          ),
+                          SizedBox(height: 1100),
+                        ],
+                      )
+                    : const Text('Home'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await page('system');
+      await tester.tap(find.text('Excluded apps'));
+      await tester.pumpAndSettle();
+      expect(find.text('App list'), findsOneWidget);
+      await page('home');
+      await page('system');
+      final content = find.byType(SingleChildScrollView);
+      await tester.drag(content, const Offset(0, -145));
+      await tester.pumpAndSettle();
+      double offset() => tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      final before = offset();
+      expect(before, greaterThan(0));
+      await page('home');
+      await page('system');
+      expect(offset(), before);
+      expect(find.text('Excluded apps'), findsOneWidget);
+    },
+  );
+
+  test('rapid device edits preserve the previous write, defaults and unknown settings', () async {
+    final d = _InputSettings();
+    addTearDown(d.dispose);
+    await d.run('status');
+    final device = InputDevice.read(d.input!).single;
+    await Future.wait([
+      d.editInput((s) => s['mouse']['defaults']['pointerSpeed'] = 15),
+      d.editInput((s) {
+        final JsonMap mouse = s['mouse'];
+        final entry = device.defaults(mouse);
+        entry['profile']['linesPerNotch'] = 7;
+        mouse['devices'].add(entry);
+      }),
+    ]);
+    expect(d.settings['enabled'], false);
+    expect(d.settings['futureField'], 42);
+    final JsonMap mouse = d.settings['mouse'];
+    expect(mouse['defaults'], {'pointerSpeed': 15, 'linesPerNotch': 3});
+    expect(device.record(mouse)!['profile'], {
+      'pointerSpeed': 15,
+      'linesPerNotch': 7,
+    });
+  });
+
   testWidgets(
     'an edited or retargeted translation never replays a queued submission',
     (tester) async {
@@ -294,6 +418,21 @@ void main() {
       expect(backend.starts.last['turn']['text'], 'selected');
       backend.complete();
       await tester.pumpAndSettle();
+      c.importText('second selection', fromSelection: true);
+      await tester.pumpAndSettle();
+      expect(c.hasIncoming, isFalse);
+      expect(backend.starts.last['turn']['text'], 'second selection');
+      c.importText('withdraw before send', fromSelection: true);
+      await tester.pumpAndSettle();
+      expect(c.translation.queued, isTrue);
+      c.toggleAutoTranslate(false);
+      expect(c.translation.queued, isFalse);
+      backend.complete();
+      await tester.pumpAndSettle();
+      c.importText('only fill', fromSelection: true);
+      await tester.pumpAndSettle();
+      expect(c.translation.editor.text, 'only fill');
+      expect(backend.starts.last['turn']['text'], 'second selection');
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -490,6 +629,14 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/sidebar/prefs.json')
         ..createSync(recursive: true);
+      final store = PreferencesStore(file.parent);
+      file.deleteSync();
+      expect(store.selectionPreferences(), (enabled: true, automatic: true));
+      file.writeAsStringSync('{"selection_enabled":true}');
+      expect(store.selectionPreferences(), (enabled: true, automatic: false));
+      file.writeAsStringSync('{bad');
+      expect(store.selectionPreferences(), (enabled: false, automatic: false));
+      expect(file.readAsStringSync(), '{bad');
       const data = {
         'locale_zh': true,
         'target_override': 'office',
@@ -545,7 +692,6 @@ void main() {
       );
       // A readable preferences file whose lock cannot be opened must not
       // resurrect the session retired by a successful gateway reset.
-      final store = PreferencesStore(file.parent);
       const target = (selected: null, origin: 'https://example.test');
       const old = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
       store.update((p) => p['translation_session:${target.origin}'] = old);

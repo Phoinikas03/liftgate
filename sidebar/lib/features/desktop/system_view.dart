@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/sidebar_controller.dart';
 import '../../ui/setting_rows.dart';
+import '../../ui/panel_row.dart';
+import '../../theme/desktop_theme.dart';
 import 'controller.dart';
-import 'input_view.dart';
+
 import 'widgets.dart';
 
 class SystemView extends StatefulWidget {
@@ -72,6 +74,12 @@ class _SystemState extends State<SystemView> {
         if (d.error case final e?) Note(explain(e, zh), warning: true),
         if (!d.owner) DeskButton(zh ? '接管本机服务' : 'Claim this desktop', d.claim),
         if (d.owner && d.connectable) ...[
+          if (d.supportsInput)
+            PanelRow(
+              title: zh ? '鼠标与键盘' : 'Mouse & keyboard',
+              onTap: c.openInput,
+              trailing: SymbolIcon.next.icon(context, size: 11),
+            ),
           SettingToggle(zh ? '登录时启动' : 'Start at login', login, _login),
           Note(
             zh ? '启动后恢复设备连接和已授权的服务。锁屏期间暂停剪贴板、键鼠与唤醒，解锁后恢复。' : 'Restore enabled services on launch. Locking suspends clipboard, input and wake until unlock.',
@@ -83,7 +91,6 @@ class _SystemState extends State<SystemView> {
               primary: true,
             )
           else ...[
-            if (Platform.isMacOS) InputView(d),
             ExpansionTile(
               title: Text(zh ? '排除应用' : 'Excluded apps'),
               children: [
@@ -112,12 +119,12 @@ class _SystemState extends State<SystemView> {
             d.mute,
           ),
           if (Platform.isMacOS) ...[
-            DeskButton(
-              zh ? '打开辅助功能设置' : 'Accessibility settings',
-              () => DesktopController.platform.invokeMethod<void>(
-                'accessibility',
-              ),
+            Section(zh ? 'macOS 权限' : 'macOS permissions'),
+            Note(
+              zh ? '按需打开系统设置，将应用卡片拖入列表并打开开关。' : 'Open only the setting you need. Drag the app card into the list and turn it on.',
             ),
+            PermissionButton(d),
+            PermissionButton(d, screen: true),
           ],
           if (!d.paused)
             DeskButton(
@@ -136,7 +143,7 @@ class _SystemState extends State<SystemView> {
           ),
         ),
         Note(
-          'Sidebar · ${const String.fromEnvironment("SIDEBAR_VERSION", defaultValue: "0.3.0-dev")}   CLI · ${version ?? "—"}   Gateway · ${c.gateway.snapshot?.gateway.version ?? "—"}',
+          'Sidebar · ${const String.fromEnvironment("SIDEBAR_VERSION", defaultValue: "0.3.1-dev")}   CLI · ${version ?? "—"}   Gateway · ${c.gateway.snapshot?.gateway.version ?? "—"}',
         ),
         if (check != null) Note(check!),
         Note(

@@ -1,10 +1,7 @@
 //! macOS input ownership. Never initialize a tap on a passive status read.
 use super::{Failure, Result, legacy};
 use isthmus_core::instance::InstanceLock;
-use isthmus_input::{
-    InputService, ServiceOptions, Settings,
-    status::{PermissionKind, SettingsPane},
-};
+use isthmus_input::{InputService, Preset, PresetTarget, ServiceOptions, Settings};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -57,16 +54,18 @@ impl Input {
             .map_err(|_| Failure::Restore)?;
         Ok(())
     }
+    pub fn preset(&self, preset: Preset, target: PresetTarget) -> Result<()> {
+        let mut settings = self.service.settings();
+        // The upstream Windows preset turns the master switch on. Only the
+        // explicit enable gesture may start mapping devices in Sidebar.
+        let enabled = settings.enabled;
+        settings.apply_preset(preset, target);
+        settings.enabled = enabled;
+        self.apply(settings)
+    }
+
     pub fn action(&self, action: &str, id: Option<&str>) -> Result<()> {
         match action {
-            "permission" => {
-                self.service
-                    .request_permission(PermissionKind::Accessibility);
-            }
-            "settings" => self
-                .service
-                .open_settings_pane(SettingsPane::Accessibility)
-                .map_err(|_| Failure::Unsupported)?,
             "probe" => self
                 .service
                 .begin_layout_probe(id.ok_or(Failure::Source)?)
@@ -81,10 +80,19 @@ impl Input {
     }
     pub fn snapshot(&self) -> Value {
         let status = self.service.status();
-        json!({"settings":self.service.settings(),"devices":self.service.devices(),
-       "keyboard":status.keyboard_tap,"mouse":status.mouse_tap,
-       "secure":status.secure_input,"permission":status.permissions.accessibility,
-       "issues":status.issues.len()})
+        let settings = self.service.settings();
+        json!({
+            "devices": self.service.devices(),
+            "keyboardStyle": settings.keyboard.style(),
+            "mouseStyle": settings.mouse.style(),
+            "middleDragScroll": settings.mouse.drag_scroll(),
+            "settings": settings,
+            "keyboard": status.keyboard_tap,
+            "mouse": status.mouse_tap,
+            "secure": status.secure_input,
+            "permission": status.permissions.accessibility,
+            "issues": status.issues.len()
+        })
     }
 }
 impl Drop for Input {
