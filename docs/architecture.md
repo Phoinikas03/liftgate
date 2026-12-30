@@ -251,6 +251,14 @@ tools changed, or `session/set_model` if effort/model changed). Local `/compact`
 summarization turns match the warm coding session via a dialogue hash and retire
 it cleanly afterward.
 
+After an idle reap or restart, agy's saved tool calls still name the old
+MCP server. For ordinary optimized MCP turns with client tools, Liftgate
+checks the matched prefix for a tool call. If it finds one, it opens a new
+ACP session from the client's history. This costs a cold prompt but keeps
+the old registration out of the model's tool history. Text-only prefixes
+can still use `session/resume`. Compaction and scoped Pi branches keep their
+own recovery paths.
+
 Grok Bot, Grok ACP, CodeBuddy, Codex app-server, Pi and Oh My Pi find a session
 by a separate hash of the history, kept in memory only. It covers tool results
 and images in full and drops clocks and counters from message text. The
